@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>time.aivi.party</title>
+    <link rel="icon" href="icons/favicon.png">
+    <script src="script.js"></script>
+    <link rel="stylesheet" href="embeddedStyles.css">
+</head>
+<body>
+    <table id="clockContainer"></table>
+    <script>
+        setEmbeddedMethod();
+        setLocalTZ();
+        openSharedTZs();
+        clockTick();
+        // retrieveTZs();
+        updateTheme();
+        updateHours();
+    </script>
+</body>
+</html>

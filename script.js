@@ -64,10 +64,15 @@ const testTZs = [
 ];
 
 const firstUrlString = window.location.href;
+let embedded = false;
 let clockTZs = [];
 let localTZ;
 let twelveHour = false;
 let editing = false;
+
+function setEmbeddedMethod() {
+    embedded = true;
+}
 
 function isRealTZ(TZName) {
     if (!TZName.includes("/")) {
@@ -99,11 +104,13 @@ function setLocalTZ() {
         localOffsetHours += ":" + Math.abs(localOffsetFrac) * 60;
     }
     localTZ = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    const localAbbreviation = TZtoAbbr(localTZ);
-    document.getElementById("localOffsetLabel").innerText = localAbbreviation + " = UTC" + localOffsetHours + "";
-    // get Intl TZ and clean up formatting
-    const localTZPretty = localTZ.replaceAll("_", " ");
-    document.getElementById("localTZLabel").innerText = localTZPretty;
+    if (!embedded) {
+        const localAbbreviation = TZtoAbbr(localTZ);
+        document.getElementById("localOffsetLabel").innerText = localAbbreviation + " = UTC" + localOffsetHours + "";
+        // get Intl TZ and clean up formatting
+        const localTZPretty = localTZ.replaceAll("_", " ");
+        document.getElementById("localTZLabel").innerText = localTZPretty;
+    }
 }
 
 function TZtoOffset(TZName) {
@@ -192,7 +199,9 @@ function addClock(TZName) {
         addClock(localTZ);
         return;
     }
-    document.getElementById("tzInput").value = "";
+    if (!embedded) {
+        document.getElementById("tzInput").value = "";
+    }
     clockTZs.push(TZName);
     // storeTZs();
     const newClock = document.createElement("tr");
@@ -337,7 +346,9 @@ function updateClocks() {
     }
     const now = new Date();
     const UTC = now.getUTCHours() * 3600 + now.getUTCMinutes() * 60 + now.getUTCSeconds();
-    clearParams();
+    if (!embedded) {
+        clearParams();
+    }
     let timezoneParams = "";
     for (let i = 0; i < clockTZs.length; i++) {
         timezoneParams += clockTZs[i] + "+"
@@ -354,10 +365,16 @@ function updateClocks() {
         clock.style.translate = (66.6667 / 86400 * (UTC + offset - (1 * 3600) + 86400)) % (66.6667) * -1 + "%";
         clockTime.innerHTML = formatter.format(now).replace("AM", "<small>AM</small>").replace("PM", "<small>PM</small>");
     }
-    addParam("tz", timezoneParams.substring(0, timezoneParams.length - 1));
+    if (!embedded) {
+        addParam("tz", timezoneParams.substring(0, timezoneParams.length - 1));
+    }
 }
 
 function updateHours(hours) {
+    if (embedded) {
+        twelveHour = false;
+        return;
+    }
     const actions = document.querySelectorAll(".hours");
     if (hours == 12) {
         localStorage.setItem("hours", "12");
@@ -387,6 +404,10 @@ function updateHours(hours) {
 }
 
 function updateTheme(theme) {
+    if (embedded) {
+        setTheme("dark");
+        return;
+    }
     const actions = document.querySelectorAll(".theme");
     if (theme == "light") {
         localStorage.setItem("theme", "light");
@@ -464,9 +485,11 @@ function clockTick() {
     if (now.getSeconds() % 5 == 0) {
         updateClocks();
     }
-    document.getElementById("localTime").innerHTML = time;
-    document.getElementById("localTimeSec").innerHTML = timeSec;
-	setTimeout("clockTick()", 1000 - milliseconds % 1000 );
+    if (!embedded) {
+        document.getElementById("localTime").innerHTML = time;
+        document.getElementById("localTimeSec").innerHTML = timeSec;
+    }
+	setTimeout("clockTick()", 1000 - milliseconds % 1000);
 }
 
 function openSharedTZs() {
@@ -508,6 +531,10 @@ function clearParams() {
 }
 
 function notify(type, message) {
+    if (embedded) {
+        console.log(type + ": " + message);
+        return;
+    }
     const newNotification = document.createElement("div");
     newNotification.classList.add("notification");
     newNotification.classList.add(type + "Notification");
