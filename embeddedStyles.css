@@ -4,7 +4,7 @@
 }
 @font-face {
     font-family: "Monopix XS";
-    src: url('/assets/fonts/monopix-xs.otf') format("opentype");
+    src: url(/fonts/monopix-xs.otf) format("opentype");
     size-adjust: 110%;
 }
 @font-face {
