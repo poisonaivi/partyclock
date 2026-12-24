@@ -78,12 +78,12 @@ function isRealTZ(TZName) {
     if (!TZName.includes("/")) {
         return false;
     }
-    if (TZName == "Special/Device") {
+    if (TZName.split(":")[0] == "Special/Device") {
         return true;
     }
     try {
         const testFormatter = new Intl.DateTimeFormat('en-US', {
-            timeZone: TZName,
+            timeZone: TZName.split(":")[0],
         });
         return true;
     } catch (error) {
@@ -115,7 +115,7 @@ function setLocalTZ() {
 
 function TZtoOffset(TZName) {
     const formatter = new Intl.DateTimeFormat('en-US', {
-        timeZone: TZName,
+        timeZone: TZName.split(":")[0],
         timeZoneName: 'longOffset' // format as GMT+hhmm or GMT-hhmm
     });
     const formattedOffset = formatter.formatToParts().find(part => part.type === 'timeZoneName').value;
@@ -133,7 +133,7 @@ function TZtoOffset(TZName) {
 
 function TZtoAbbr(TZName) {
     const formatter = new Intl.DateTimeFormat('en-US', {
-        timeZone: TZName,
+        timeZone: TZName.split(":")[0],
         timeZoneName: 'long'
     });
     const formattedOffset = formatter.formatToParts().find(part => part.type === 'timeZoneName').value;
@@ -158,6 +158,9 @@ function TZtoAbbr(TZName) {
 
 // precondition: TZName is a real timezone.
 function TZtoCity(TZName) {
+    if (TZName.includes(":")) {
+        return TZName.split(":")[1];
+    }
     let TZNameArray = TZName.split("/");
     return TZNameArray[TZNameArray.length - 1].replaceAll("_", " ");
 }
@@ -195,8 +198,12 @@ function addClock(TZName) {
         notify("warning", "\"" + TZName + "\" is not an IANA-reconized timezone identifier.")
         return;
     }
-    if (TZName == "Special/Device") {
-        addClock(localTZ);
+    if (TZName.split(":")[0] == "Special/Device") {
+        if (TZName.includes(":")) {
+            addClock(localTZ + ":" + TZName.split(":")[1]);
+        } else {
+            addClock(localTZ);
+        }
         return;
     }
     if (!embedded) {
@@ -353,7 +360,7 @@ function updateClocks() {
     for (let i = 0; i < clockTZs.length; i++) {
         timezoneParams += clockTZs[i] + "+"
         const clockOptions = {
-            timeZone: clockTZs[i],
+            timeZone: clockTZs[i].split(":")[0],
             hour12: twelveHour,
             hour: 'numeric',
             minute: '2-digit'
@@ -361,7 +368,7 @@ function updateClocks() {
         formatter = new Intl.DateTimeFormat([], clockOptions);
         const clock = document.querySelectorAll(".clockHours")[i];
         const clockTime = document.querySelectorAll(".clockTime")[i];
-        const offset = TZtoOffset(clockTZs[i]);
+        const offset = TZtoOffset(clockTZs[i].split(":")[0]);
         clock.style.translate = (66.6667 / 86400 * (UTC + offset - (1 * 3600) + 86400)) % (66.6667) * -1 + "%";
         clockTime.innerHTML = formatter.format(now).replace("AM", "<small>AM</small>").replace("PM", "<small>PM</small>");
     }

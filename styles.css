@@ -3,6 +3,11 @@
     src: url(/fonts/monopix.otf) format("opentype");
 }
 @font-face {
+    font-family: "Monopix XS";
+    src: url('/assets/fonts/monopix-xs.otf') format("opentype");
+    size-adjust: 110%;
+}
+@font-face {
     font-family: "Segris 16";
     src: url(/fonts/segris-16.otf) format("opentype");
     size-adjust: 72%;
@@ -63,6 +68,7 @@ img {
 }
 
 small {
+    font-family: "Monopix XS";
     opacity: 0.4;
 }
 a {
@@ -240,7 +246,7 @@ button {
     .clockHours {
         width: 300%;
         table-layout: fixed;
-        background-image: linear-gradient(90deg, var(--visNight), var(--visDay), var(--visNight), var(--visDay));
+        background-image: linear-gradient(90deg, var(--visNight) 8%, var(--visDay) 25%, var(--visDay) 41%, var(--visNight) 59%, var(--visNight) 75%, var(--visDay) 92%);
     }
     .clockHour {
         height: 35px;

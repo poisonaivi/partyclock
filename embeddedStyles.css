@@ -3,59 +3,50 @@
     src: url(/fonts/monopix.otf) format("opentype");
 }
 @font-face {
+    font-family: "Monopix XS";
+    src: url('/assets/fonts/monopix-xs.otf') format("opentype");
+    size-adjust: 110%;
+}
+@font-face {
     font-family: "Segris 16";
     src: url(/fonts/segris-16.otf) format("opentype");
     size-adjust: 72%;
 }
 
 :root {
-    --bg-l: #fff;
-    --bg-d: #000;
-    --text-l: #000;
     --text-d: #fff;
-    --ui-l: #bbb;
-    --ui-d: #555;
-    --grad-l: #0008;
-    --grad-d: #fff6;
-    --list-zebra-l: #0001;
+    --grad-d: #8386;
     --list-zebra-d: #ccc2;
-    --visDivider-l: #0002;
     --visDivider-d: #fff2;
-    --visDay-l: #ff8;
-    --visDay-d: #661;
-    --visNight-l: #88f;
-    --visNight-d: #004;
-    --displayTime-bg-l: 0.075;
-    --displayTime-bg-d: 0.125;
+    --visDay-d: #212;
+    --visNight-d: #000;
 
-    --bg: var(--bg-l);
     --text: var(--text-l);
-    --ui: var(--ui-l);
     --grad: var(--grad-l);
-    --list-zebra: var(--list-zebra-l);
+    --separator: #f8f;
     --visDivider: var(--visDivider-l);
     --visDay: var(--visDay-l);
     --visNight: var(--visNight-l);
-    --displayTime-bg: var(--displayTime-bg-l);
 
-    --transition: cubic-bezier(0.19, 1, 0.22, 1);
-    --transition-dur: 500ms;
     -webkit-text-size-adjust: none;
 }
 body {
     margin: 0;
     color: var(--text);
     font-family: "Monopix";
-    font-size: 20px;
-    transition: var(--transition) var(--transition-dur);
+    font-size: 18px;
+    text-shadow: 0.062em 0.062em #000, 0 0 0.25em #ccc;
 }
 small {
+    font-family: "Monopix XS";
     opacity: 0.4;
 }
 a {
     color: var(--text);
     text-decoration: 1px dashed underline;
-    transition: var(--transition) var(--transition-dur);
+}
+.displayTime {
+    font-family: "Segris 16";
 }
 table {
     border-collapse: collapse;
@@ -64,30 +55,25 @@ td {
     vertical-align: middle;
 }
 #clockContainer {
-    border-radius: 10px;
     overflow: hidden;
     width: 100%;
 }
 .clock {
     width: 100%;
     white-space: nowrap;
-    transition: var(--transition) var(--transition-dur);
-    &:nth-child(odd) {
-        background-color: var(--list-zebra);
-    }
     .listEnd {
-        border-radius: 10px 0 0 10px;
-        width: 10px
+        width: 20px
     }
     .clockEdit {
-        transition: inherit;
         max-width: 0px;
         min-width: 0px;
         overflow: hidden;
         filter: opacity(0) blur(10px);
     }
     .clockCity {
+        text-align: right;
         width: fit-content;
+        translate: 0 -2px;
     }
     .clockOffset {
         width: fit-content;
@@ -96,8 +82,9 @@ td {
     }
     .clockTime {
         width: fit-content;
+        color: #0f3;
+        text-shadow: 0 0 0.5em #0f3;
         padding-left: 5px;
-        font-style: italic;
         text-align: center;
     }
     .clockAbbr {
@@ -117,7 +104,7 @@ td {
             width: 8.333%;
             position: absolute;
             background: linear-gradient(90deg, #0000, var(--grad));
-            border-right: 1px dashed var(--text);
+            border-right: 1px dashed var(--separator);
             z-index: 2;
             backdrop-filter: blur(2px);
         }
@@ -125,12 +112,12 @@ td {
     .clockHours {
         width: 300%;
         table-layout: fixed;
-        background-image: linear-gradient(90deg, var(--visNight), var(--visDay), var(--visNight), var(--visDay));
+        background-image: linear-gradient(90deg, var(--visNight) 8%, var(--visDay) 25%, var(--visDay) 41%, var(--visNight) 59%, var(--visNight) 75%, var(--visDay) 92%);
     }
     .clockHour {
-        height: 35px;
+        height: calc(100vh/2);
         text-align: left;
-        padding-left: 5px;
+        padding-left: 8px;
         overflow: hidden;
         max-width: 2.7778%;
         min-width: 2.7778%;
@@ -138,10 +125,10 @@ td {
             border-right: 1px solid var(--visDivider);
         }
         &:nth-child(24n) {
-            border-right-color: var(--visDay);
+            border-right-color: var(--separator);
         }
         &:nth-child(24n-12) {
-            border-right-color: var(--visNight);
+            border-right-color: var(--separator);
         }
     }
 }
