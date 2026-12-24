@@ -62,14 +62,19 @@ const testTZs = [
     "America/Noronha",
     "Atlantic/Cape_Verde"
 ];
+
+const firstUrlString = window.location.href;
 let clockTZs = [];
-var localTZ;
-var twelveHour = false;
-var editing = false;
+let localTZ;
+let twelveHour = false;
+let editing = false;
 
 function isRealTZ(TZName) {
     if (!TZName.includes("/")) {
         return false;
+    }
+    if (TZName == "Special/Device") {
+        return true;
     }
     try {
         const testFormatter = new Intl.DateTimeFormat('en-US', {
@@ -95,7 +100,7 @@ function setLocalTZ() {
     }
     localTZ = Intl.DateTimeFormat().resolvedOptions().timeZone;
     const localAbbreviation = TZtoAbbr(localTZ);
-    document.getElementById("localOffsetLabel").innerText = localAbbreviation + " • UTC" + localOffsetHours + "";
+    document.getElementById("localOffsetLabel").innerText = localAbbreviation + " = UTC" + localOffsetHours + "";
     // get Intl TZ and clean up formatting
     const localTZPretty = localTZ.replaceAll("_", " ");
     document.getElementById("localTZLabel").innerText = localTZPretty;
@@ -146,7 +151,8 @@ function TZtoAbbr(TZName) {
 
 // precondition: TZName is a real timezone.
 function TZtoCity(TZName) {
-    return TZName.split("/")[1].replaceAll("_", " ");
+    let TZNameArray = TZName.split("/");
+    return TZNameArray[TZNameArray.length - 1].replaceAll("_", " ");
 }
 
 function storeTZs() {
@@ -180,6 +186,10 @@ function addClocks(TZNames) {
 function addClock(TZName) {
     if (!isRealTZ(TZName)) {
         notify("warning", "\"" + TZName + "\" is not an IANA-reconized timezone identifier.")
+        return;
+    }
+    if (TZName == "Special/Device") {
+        addClock(localTZ);
         return;
     }
     document.getElementById("tzInput").value = "";
@@ -287,7 +297,7 @@ function removeAllClocks() {
         removeClock(clock);
     }
     clockTZs.length = 0;
-    notify("success", "List cleared. Click 'Load' to restore.");
+    notify("success", "List cleared. Click 'load' to undo.");
 }
 
 
@@ -327,7 +337,10 @@ function updateClocks() {
     }
     const now = new Date();
     const UTC = now.getUTCHours() * 3600 + now.getUTCMinutes() * 60 + now.getUTCSeconds();
+    clearParams();
+    let timezoneParams = "";
     for (let i = 0; i < clockTZs.length; i++) {
+        timezoneParams += clockTZs[i] + "+"
         const clockOptions = {
             timeZone: clockTZs[i],
             hour12: twelveHour,
@@ -341,6 +354,7 @@ function updateClocks() {
         clock.style.translate = (66.6667 / 86400 * (UTC + offset - (1 * 3600) + 86400)) % (66.6667) * -1 + "%";
         clockTime.innerHTML = formatter.format(now).replace("AM", "<small>AM</small>").replace("PM", "<small>PM</small>");
     }
+    addParam("tz", timezoneParams.substring(0, timezoneParams.length - 1));
 }
 
 function updateHours(hours) {
@@ -456,20 +470,34 @@ function clockTick() {
 }
 
 function openSharedTZs() {
-    const urlString = window.location.href;
-    let url = new URL(urlString);
+    let url = new URL(firstUrlString);
     let params = decodeURIComponent(url.searchParams.get("tz"))
     if (!["null", null, ""].includes(params)) {
-        paramsArr = params.split(" ");
+        paramsArr = params.split("+");
         if (paramsArr.length == 1) {
-            notify("success", "Added from shared link. Click 'Save' to keep in list.")
+            if (clockTZs.length == 1 && clockTZs.includes(paramsArr[0])) {
+                return;
+            }
+            notify("success", "Added from shared link. Click 'save' to keep in list.")
             addClocks(paramsArr);
         } else {
-            notify("success", "Loaded from shared link. Click 'Load' to restore.")
+            notify("success", "Loaded from link. Click 'load' to load from memory instead.")
             clearAllClocks();
             addClocks(paramsArr);
         }
     }
+}
+
+async function copyTZs() {
+    await navigator.clipboard.writeText(window.location.href);
+    notify("success", "Sharing link copied.");
+}
+
+function addParam(param, value) {
+    const urlString = window.location.href;
+    let url = new URL(urlString);
+    url.searchParams.append(param, value);
+    window.history.replaceState("", "", url);
 }
 
 function clearParams() {
