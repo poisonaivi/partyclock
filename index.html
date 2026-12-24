@@ -10,10 +10,10 @@
 </head>
 <body>
     <div class="center">
-        <div id="banner">
+        <header>
             <span style="float: right;"><a href="https://aivi.party/">party</a>clock <small>BETA</small></span>
             <nobr><span id="localTZLabel">Device Offset</span> <small><span id="localOffsetLabel"></span></small></nobr>
-            <div>
+            <div class="bottom">
                 <table>
                     <tr>
                         <td class="bigClockContainer">
@@ -25,8 +25,8 @@
                     </tr>
                 </table>
             </div>
-        </div>
-        <div style="height: 30px;"></div>
+        </header>
+        <div style="height: 100px;"></div>
         <table>
             <tr>
                 <td>
@@ -600,14 +600,16 @@
         <div style="text-align: left;"><small><span class="action" onclick="toggleEdit();">edit</span>&nbsp;&nbsp;<span class="action" onclick="removeAllClocks();">clear</span>&nbsp;&nbsp;<span class="action" onclick="storeTZs();">save</span>&nbsp;&nbsp;<span class="action" onclick="retrieveTZs()">load</span>&nbsp;&nbsp;<span class="action" onclick="clearTZs();">forget</span>&nbsp;&nbsp;<span class="action" onclick="copyTZs();">share</span></small></div>
         <table id="clockContainer"></table>
         <div style="text-align: left;"><small><span class="action" onclick="toggleEdit();">edit</span>&nbsp;&nbsp;<span class="action" onclick="removeAllClocks();">clear</span>&nbsp;&nbsp;<span class="action" onclick="storeTZs();">save</span>&nbsp;&nbsp;<span class="action" onclick="retrieveTZs()">load</span>&nbsp;&nbsp;<span class="action" onclick="clearTZs();">forget</span>&nbsp;&nbsp;<span class="action" onclick="copyTZs();">share</span></small></div>
+        <div style="height: 100px;"></div>
+        <footer style="text-align: center;">
+            <div class="bigClockContainer top">
+                <span><small>&copy; 2026 poisonaivi, <a href="https://www.gnu.org/licenses/gpl-3.0.en.html" target="_blank">GNU GPL 3.0</a>, <a href="https://github.com/poisonaivi/partyclock" target="_blank">source code</a></small></span>
+                <br>
+                <span><small>report issues to <a href="mailto:poison@aivi.party">poison@aivi.party</a></small></span>
+            </div>
+            <span><a href="https://aivi.party/">party</a>clock <small>BETA</small></span>
+        </footer>
     </div>
-    <div style="height: 100px;"></div>
-    <div class="center" style="text-align: center;">
-        <p>partyclock <small>BETA</small></p>
-        <p><small>&copy; 2026 poisonaivi, <a href="https://www.gnu.org/licenses/gpl-3.0.en.html" target="_blank">GNU GPL 3.0</a></small></p>
-        <p><small><a href="https://github.com/poisonaivi/partyclock" target="_blank">source code</a> • report problems to <a href="mailto:poison@aivi.party">poison@aivi.party</a></small></p>
-    </div>
-    <div style="height: 100px;"></div>
     <!-- To-do:
     <ul>
         <li>analog clock</li>
